@@ -1,0 +1,62 @@
+body {
+  padding-top: 66px;
+  background-color: #f8f9fa;
+}
+
+/* KPI cards */
+.kpi-card .display-5 {
+  font-weight: 700;
+  color: #0d6efd;
+}
+
+.kpi-card .card-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6c757d;
+}
+
+/* Quantity inputs in report entry form */
+input.qty-input {
+  width: 100px;
+  text-align: right;
+}
+
+/* Category header rows in report table */
+.category-header td {
+  background-color: #e9ecef;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #495057;
+}
+
+/* Total row */
+.total-row td {
+  font-weight: 700;
+  background-color: #fff3cd;
+}
+
+/* Product status badge toggle cursor */
+.toggle-active {
+  cursor: pointer;
+}
+
+/* Inactive product row */
+tr.product-inactive td {
+  color: #adb5bd;
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  height: 300px;
+}
+
+/* Page header utilities */
+.page-header {
+  border-bottom: 1px solid #dee2e6;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+}

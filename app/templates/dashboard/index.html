@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center page-header">
+  <h1 class="h3 mb-0"><i class="bi bi-speedometer2 me-2"></i>Sales Dashboard</h1>
+  <a href="{{ url_for('reports.new_report') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>New Report
+  </a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm kpi-card text-center py-3 h-100">
+      <div class="card-body">
+        <div class="card-title">Active Products</div>
+        <div class="display-5">{{ active_products }}</div>
+        <a href="{{ url_for('catalog.index') }}" class="btn btn-outline-primary btn-sm mt-2">
+          <i class="bi bi-box-seam me-1"></i>Manage
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm kpi-card text-center py-3 h-100">
+      <div class="card-body">
+        <div class="card-title">Reports Submitted</div>
+        <div class="display-5">{{ total_reports }}</div>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-outline-primary btn-sm mt-2">
+          <i class="bi bi-clipboard-data me-1"></i>View All
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm kpi-card text-center py-3 h-100">
+      <div class="card-body">
+        <div class="card-title">Units Sold This Week</div>
+        <div class="display-5">{{ this_week_units }}</div>
+        <a href="{{ url_for('reports.new_report', week=this_week) }}"
+           class="btn btn-outline-primary btn-sm mt-2">
+          <i class="bi bi-pencil me-1"></i>{{ 'Edit' if this_week_units else 'Enter' }}
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm kpi-card text-center py-3 h-100">
+      <div class="card-body">
+        <div class="card-title">Units Sold Last Week</div>
+        <div class="display-5">{{ last_week_units }}</div>
+        {% if this_week_units > 0 and last_week_units > 0 %}
+          {% set pct = ((this_week_units - last_week_units) / last_week_units * 100) | round(1) %}
+          <span class="badge {{ 'bg-success' if pct >= 0 else 'bg-danger' }} mt-2">
+            {{ '+' if pct >= 0 }}{{ pct }}% vs this week
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-graph-up me-1"></i>Weekly Units Sold (Last 12 Weeks)
+      </div>
+      <div class="card-body">
+        {% if weekly_chart.labels %}
+          <div class="chart-container">
+            <canvas id="weeklyChart"></canvas>
+          </div>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-bar-chart display-3"></i>
+            <p class="mt-2">No data yet — submit your first report.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">
+        <i class="bi bi-bar-chart-fill me-1"></i>Top Products (All Time)
+      </div>
+      <div class="card-body">
+        {% if product_chart.labels %}
+          <div class="chart-container">
+            <canvas id="productChart"></canvas>
+          </div>
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <i class="bi bi-box-seam display-3"></i>
+            <p class="mt-2">No sales data yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const weeklyData = {{ weekly_chart | tojson }};
+  const productData = {{ product_chart | tojson }};
+</script>
+{% endblock %}
