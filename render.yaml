@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ableskills-bookings
+    env: python
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app wsgi.py init-db && gunicorn wsgi:app
+    healthCheckPath: /login
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: APP_PASSWORD
+        sync: false
+      - key: DATABASE_PATH
+        value: /var/data/bookings.db
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1

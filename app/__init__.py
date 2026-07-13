@@ -15,6 +15,7 @@ def create_app(config_name='default'):
     app.config.from_object(config[config_name])
 
     os.makedirs(app.instance_path, exist_ok=True)
+    os.makedirs(os.path.dirname(app.config['DATABASE']), exist_ok=True)
 
     init_app(app)
 
