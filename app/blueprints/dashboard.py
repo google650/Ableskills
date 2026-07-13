@@ -8,79 +8,48 @@ dashboard_bp = Blueprint('dashboard', __name__)
 @dashboard_bp.route('/')
 def index():
     db = get_db()
+    today = date.today().isoformat()
+    week_ahead = (date.today() + timedelta(days=7)).isoformat()
 
-    # KPI: active product count
-    active_products = db.execute(
-        "SELECT COUNT(*) as cnt FROM products WHERE is_active=1"
+    total_properties = db.execute("SELECT COUNT(*) AS cnt FROM properties").fetchone()['cnt']
+
+    total_rooms = db.execute(
+        "SELECT COUNT(*) AS cnt FROM rooms WHERE is_active=1"
     ).fetchone()['cnt']
 
-    # KPI: total reports
-    total_reports = db.execute(
-        "SELECT COUNT(*) as cnt FROM weekly_reports"
+    occupied_tonight = db.execute(
+        "SELECT COUNT(DISTINCT room_id) AS cnt FROM bookings WHERE check_in <= ? AND check_out > ?",
+        [today, today]
     ).fetchone()['cnt']
 
-    # Current and previous week starts
-    today = date.today()
-    this_week = (today - timedelta(days=today.weekday())).isoformat()
-    last_week = (today - timedelta(days=today.weekday() + 7)).isoformat()
+    upcoming_checkins = db.execute(
+        "SELECT COUNT(*) AS cnt FROM bookings WHERE check_in BETWEEN ? AND ?",
+        [today, week_ahead]
+    ).fetchone()['cnt']
 
-    # KPI: units sold this week
-    this_week_row = db.execute(
-        """SELECT COALESCE(SUM(rl.units_sold), 0) as total
-           FROM weekly_reports wr
-           JOIN report_lines rl ON rl.report_id = wr.id
-           WHERE wr.week_start = ?""",
-        [this_week]
-    ).fetchone()
-    this_week_units = this_week_row['total'] if this_week_row else 0
+    outstanding_total = db.execute(
+        "SELECT COALESCE(SUM(cost), 0) AS total FROM bookings WHERE payment_received=0"
+    ).fetchone()['total']
 
-    # KPI: units sold last week
-    last_week_row = db.execute(
-        """SELECT COALESCE(SUM(rl.units_sold), 0) as total
-           FROM weekly_reports wr
-           JOIN report_lines rl ON rl.report_id = wr.id
-           WHERE wr.week_start = ?""",
-        [last_week]
-    ).fetchone()
-    last_week_units = last_week_row['total'] if last_week_row else 0
-
-    # Chart data: last 12 weeks totals
-    weekly_rows = db.execute(
-        """SELECT wr.week_start, COALESCE(SUM(rl.units_sold), 0) AS total
-           FROM weekly_reports wr
-           LEFT JOIN report_lines rl ON rl.report_id = wr.id
-           GROUP BY wr.id
-           ORDER BY wr.week_start DESC
-           LIMIT 12"""
+    upcoming = db.execute(
+        """SELECT b.id, b.check_in, b.check_out, g.name AS guest_name,
+                  r.name AS room_name, p.name AS property_name
+           FROM bookings b
+           JOIN guests g ON g.id = b.guest_id
+           JOIN rooms r ON r.id = b.room_id
+           JOIN properties p ON p.id = r.property_id
+           WHERE b.check_in BETWEEN ? AND ?
+           ORDER BY b.check_in
+           LIMIT 10""",
+        [today, week_ahead]
     ).fetchall()
-    # Reverse so chart goes oldest → newest
-    weekly_rows = list(reversed(weekly_rows))
-    weekly_chart = {
-        'labels': [r['week_start'] for r in weekly_rows],
-        'values': [r['total'] for r in weekly_rows],
-    }
-
-    # Chart data: top 10 products by total units
-    product_rows = db.execute(
-        """SELECT p.name, COALESCE(SUM(rl.units_sold), 0) AS total
-           FROM products p
-           JOIN report_lines rl ON rl.product_id = p.id
-           GROUP BY p.id
-           ORDER BY total DESC
-           LIMIT 10"""
-    ).fetchall()
-    product_chart = {
-        'labels': [r['name'] for r in product_rows],
-        'values': [r['total'] for r in product_rows],
-    }
 
     return render_template(
         'dashboard/index.html',
-        active_products=active_products,
-        total_reports=total_reports,
-        this_week_units=this_week_units,
-        last_week_units=last_week_units,
-        this_week=this_week,
-        weekly_chart=weekly_chart,
-        product_chart=product_chart,
+        total_properties=total_properties,
+        total_rooms=total_rooms,
+        occupied_tonight=occupied_tonight,
+        upcoming_checkins=upcoming_checkins,
+        outstanding_total=outstanding_total,
+        upcoming=upcoming,
     )

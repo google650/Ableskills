@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit Guest' if guest else 'Add Guest' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center page-header">
+  <h1 class="h3 mb-0">
+    <i class="bi bi-{{ 'pencil-square' if guest else 'plus-circle' }} me-2"></i>
+    {{ 'Edit Guest' if guest else 'Add Guest' }}
+  </h1>
+  <a href="{{ url_for('guests.index') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Guests
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-3">
+            <label for="name" class="form-label fw-semibold">
+              Name <span class="text-danger">*</span>
+            </label>
+            <input type="text" class="form-control" id="name" name="name"
+                   value="{{ form.get('name', '') if form else '' }}"
+                   placeholder="e.g. Jane Doe" required autofocus>
+          </div>
+
+          <div class="mb-3">
+            <label for="phone" class="form-label fw-semibold">Phone</label>
+            <input type="text" class="form-control" id="phone" name="phone"
+                   value="{{ form.get('phone', '') if form else '' }}"
+                   placeholder="Optional">
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email</label>
+            <input type="email" class="form-control" id="email" name="email"
+                   value="{{ form.get('email', '') if form else '' }}"
+                   placeholder="Optional">
+          </div>
+
+          <div class="mb-4">
+            <label for="notes" class="form-label fw-semibold">Notes</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3"
+                      placeholder="Optional notes">{{ form.get('notes', '') if form else '' }}</textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i>
+              {{ 'Save Changes' if guest else 'Add Guest' }}
+            </button>
+            <a href="{{ url_for('guests.index') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
