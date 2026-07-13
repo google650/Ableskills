@@ -16,42 +16,9 @@ body {
   color: #6c757d;
 }
 
-/* Quantity inputs in report entry form */
-input.qty-input {
-  width: 100px;
-  text-align: right;
-}
-
-/* Category header rows in report table */
-.category-header td {
-  background-color: #e9ecef;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #495057;
-}
-
-/* Total row */
-.total-row td {
-  font-weight: 700;
-  background-color: #fff3cd;
-}
-
-/* Product status badge toggle cursor */
-.toggle-active {
+/* Payment status badge toggle cursor */
+.toggle-payment {
   cursor: pointer;
-}
-
-/* Inactive product row */
-tr.product-inactive td {
-  color: #adb5bd;
-}
-
-/* Chart containers */
-.chart-container {
-  position: relative;
-  height: 300px;
 }
 
 /* Page header utilities */

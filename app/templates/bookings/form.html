@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Edit Booking' if booking else 'New Booking' }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center page-header">
+  <h1 class="h3 mb-0">
+    <i class="bi bi-{{ 'pencil-square' if booking else 'plus-circle' }} me-2"></i>
+    {{ 'Edit Booking' if booking else 'New Booking' }}
+  </h1>
+  <a href="{{ url_for('bookings.index') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Back to Bookings
+  </a>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        {% if not guests %}
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            No guests found. Please <a href="{{ url_for('guests.add') }}" class="alert-link">add a guest</a> first.
+          </div>
+        {% endif %}
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="guest_id" class="form-label fw-semibold">
+                Guest <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" id="guest_id" name="guest_id" required>
+                <option value="">Select a guest…</option>
+                {% for guest in guests %}
+                  <option value="{{ guest['id'] }}"
+                    {% if form.get('guest_id')|string == guest['id']|string %}selected{% endif %}>
+                    {{ guest['name'] }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="room_id" class="form-label fw-semibold">
+                Room <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" id="room_id" name="room_id" required>
+                <option value="">Select a room…</option>
+                {% for property, rooms in properties %}
+                  {% if rooms %}
+                  <optgroup label="{{ property['name'] }}">
+                    {% for room in rooms %}
+                      <option value="{{ room['id'] }}" data-rate="{{ room['nightly_rate'] }}"
+                        {% if form.get('room_id')|string == room['id']|string %}selected{% endif %}>
+                        {{ room['name'] }} (£{{ '%.2f'|format(room['nightly_rate']) }}/night)
+                      </option>
+                    {% endfor %}
+                  </optgroup>
+                  {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="check_in" class="form-label fw-semibold">
+                Check-in <span class="text-danger">*</span>
+              </label>
+              <input type="date" class="form-control" id="check_in" name="check_in"
+                     value="{{ form.get('check_in', '') if form else '' }}" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="check_out" class="form-label fw-semibold">
+                Check-out <span class="text-danger">*</span>
+              </label>
+              <input type="date" class="form-control" id="check_out" name="check_out"
+                     value="{{ form.get('check_out', '') if form else '' }}" required>
+            </div>
+
+            <div class="col-md-6">
+              <label for="cost" class="form-label fw-semibold">
+                Cost (£) <span class="text-danger">*</span>
+              </label>
+              <input type="number" step="0.01" min="0" class="form-control" id="cost" name="cost"
+                     value="{{ form.get('cost', '') if form else '' }}" required>
+              <div class="form-text" id="suggested-cost"></div>
+            </div>
+
+            <div class="col-md-6 d-flex align-items-end">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" id="payment_received" name="payment_received"
+                       {% if form and form.get('payment_received') %}checked{% endif %}>
+                <label class="form-check-label" for="payment_received">Payment received</label>
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label for="notes" class="form-label fw-semibold">Notes</label>
+              <textarea class="form-control" id="notes" name="notes" rows="2"
+                        placeholder="Optional notes">{{ form.get('notes', '') if form else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-check-circle me-1"></i>
+              {{ 'Save Changes' if booking else 'Create Booking' }}
+            </button>
+            <a href="{{ url_for('bookings.index') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const roomSelect = document.getElementById('room_id');
+    const checkIn = document.getElementById('check_in');
+    const checkOut = document.getElementById('check_out');
+    const suggested = document.getElementById('suggested-cost');
+
+    function updateSuggestedCost() {
+      const option = roomSelect.options[roomSelect.selectedIndex];
+      const rate = option ? parseFloat(option.dataset.rate) : NaN;
+      const ci = checkIn.value ? new Date(checkIn.value) : null;
+      const co = checkOut.value ? new Date(checkOut.value) : null;
+
+      if (!isNaN(rate) && ci && co) {
+        const nights = Math.round((co - ci) / (1000 * 60 * 60 * 24));
+        if (nights > 0) {
+          suggested.textContent = 'Suggested: £' + (rate * nights).toFixed(2) +
+            ' (£' + rate.toFixed(2) + ' × ' + nights + ' night' + (nights === 1 ? '' : 's') + ')';
+          return;
+        }
+      }
+      suggested.textContent = '';
+    }
+
+    [roomSelect, checkIn, checkOut].forEach(function (el) {
+      el.addEventListener('change', updateSuggestedCost);
+    });
+    updateSuggestedCost();
+  })();
+</script>
+{% endblock %}
